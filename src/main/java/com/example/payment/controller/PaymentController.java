@@ -14,6 +14,8 @@ import jakarta.validation.Valid;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
+import lombok.experimental.NonFinal;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
@@ -34,6 +36,10 @@ import java.util.Map;
 public class PaymentController {
 
     PaymentService paymentService;
+
+    @NonFinal
+    @Value("${FRONTEND_URL:http://localhost:5173}")
+    String frontendUrl;
 
     /**
      * Tạo URL thanh toán VNPay.
@@ -79,7 +85,8 @@ public class PaymentController {
         PaymentReturnResponse response = paymentService.processPaymentCallback(params);
 
         if (acceptHeader == null || !acceptHeader.contains("application/json")) {
-            String redirectUrl = "http://localhost:5173/patient/appointments?paymentSuccess=" + response.isSuccess();
+            String baseUrl = frontendUrl.replaceAll("/+$", "");
+            String redirectUrl = baseUrl + "/patient/appointments?paymentSuccess=" + response.isSuccess();
             httpResponse.sendRedirect(redirectUrl);
             return null;
         }
